@@ -1,15 +1,27 @@
-Olá, Edward! Boa tarde, tudo bem? Prazer!
+Vinicius, boa tarde! Sobre os dois pontos, seguem os esclarecimentos:
 
-Só para contextualizar, atuo no CE de Qualidade como QA Lead, tanto na frente de Automação quanto de Tooling Integration.
+**1. Licenças LambdaTest**
 
-Já tive alguns alinhamentos com o Vinícius, que me apresentou o contexto do backend do produto, explicou alguns pontos da arquitetura e esclareceu dúvidas relacionadas à utilização do framework de automação.
+É possível liberar o acesso para os desenvolvedores, mas isso vai depender do tipo de permissão que eles precisam.
 
-Atualmente, não temos nenhuma pendência ou impedimento com o time. Inclusive, estou finalizando uma nova versão do nosso template de automação de APIs, que pretendo consolidar ainda esta semana para disponibilizá-lo na próxima.
+Conseguimos, junto à LambdaTest, habilitar a personalização de perfis de acesso. Dessa forma, se a necessidade for apenas visualizar os cenários, acompanhar as evidências e consultar ou executar as automações, conseguimos avaliar a liberação de acessos com perfis específicos, sem necessariamente impactar nosso quantitativo de licenças de testes manuais.
 
-Essa versão traz algumas melhorias e integrações com nossas ferramentas de gestão de testes, permitindo que as automações já sejam criadas com uma estrutura padronizada, evidências e documentações integradas.
+O impacto acontece caso os desenvolvedores precisem realizar testes manuais pela plataforma. Atualmente, temos:
+- 75 licenças para testes manuais;
+- 75 licenças do Test Manager;
+- 30 execuções automatizadas em paralelo.
 
-Assim que finalizar, vou apresentar a nova versão ao time, explicar as melhorias e demonstrar como utilizá-la. A ideia é justamente facilitar e acelerar a criação dos cenários de automação, reduzindo o esforço de estruturação inicial.
+Esse quantitativo foi dimensionado para atender à estrutura de Qualidade e hoje já opera com uma margem bastante pequena de licenças disponíveis. Portanto, caso seja necessário disponibilizar licenças de testes manuais para os desenvolvedores, precisaremos avaliar o impacto e a necessidade de ampliar o quantitativo contratado.
 
-A partir dessa apresentação, vamos avançar no levantamento dos cenários candidatos à automação, considerando as particularidades e o contexto do produto PDR, para direcionar as atividades dos QAs.
+**2. Automações no UAT1**
 
-Nosso objetivo é que essa estrutura já esteja preparada para apoiar as entregas desde o início, trazendo produtividade, padronização e integração, sem gerar impactos no planejamento ou nos prazos da equipe.
+Nesse ponto, não vejo impedimentos técnicos relevantes. O aplicativo é o mesmo, e as diferenças estão relacionadas ao ambiente e ao build disponibilizado.
+
+Para viabilizar a execução das automações no UAT1, precisaríamos basicamente de dois ajustes:
+
+- **Configuração do build:** preparar uma configuração para apontar a automação para o package/build específico do UAT1, diferente do utilizado no UAT4.
+- **Gestão de massas:** preparar e disponibilizar as massas necessárias para a execução dos cenários nesse ambiente.
+
+Organizacionalmente, o UAT1 é considerado ambiente de homologação, enquanto o UAT4 é considerado pré-produção.
+
+Fora esses ajustes de configuração e massa, a estrutura de automação e os demais componentes são os mesmos. Portanto, a adaptação é totalmente viável e não apresenta grande complexidade.
