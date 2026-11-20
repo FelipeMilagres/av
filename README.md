@@ -1,468 +1,405 @@
-Ajuste na migração Kanbanize → LambdaTest Test Manager: suporte a Gherkin e Manual Test Steps
+# Desenvolvimento de subprojeto Python — ETL Markdown para LambdaTest Test Manager
 
-1. Contexto do projeto
+## 1. Objetivo
 
-Tenho um projeto desenvolvido em Python responsável por migrar cenários de teste do Kanbanize para o Test Manager da LambdaTest.
+Analise integralmente o projeto Python atual e desenvolva um NOVO SUBPROJETO, independente e autocontido, dentro de uma nova pasta na raiz do projeto original.
 
-Atualmente, o projeto já realiza corretamente:
+O objetivo é criar uma ferramenta de ETL responsável por ler arquivos Markdown (`.md`) contendo cenários de testes, interpretar sua estrutura, normalizar os dados e realizar a carga no LambdaTest Test Manager.
 
-- Extração dos cards do Kanbanize.
-- Leitura do título e da descrição dos cenários.
-- Identificação e migração de cenários escritos em Gherkin.
-- Conversão dos cenários Gherkin em conteúdo estruturado no Test Manager.
-- Cadastro dos metadados e demais campos já implementados.
+O projeto atual já possui uma implementação funcional de ETL que integra com o LambdaTest Test Manager. Utilize essa implementação exclusivamente como referência técnica para compreender e reproduzir os padrões de integração, autenticação, estrutura de dados, criação de cenários, steps, campos personalizados e demais regras necessárias.
 
-Entretanto, identificamos um problema em alguns boards do Kanbanize.
+**IMPORTANTE: NÃO MODIFIQUE A IMPLEMENTAÇÃO EXISTENTE.**
 
-Nem todos os cenários foram documentados em Gherkin. Alguns foram escritos em formato tradicional de passo a passo, utilizando listas numeradas ou tópicos.
+O novo projeto deverá ser desenvolvido integralmente dentro de uma nova pasta e não poderá possuir dependências de código, módulos ou arquivos externos do projeto original.
 
-Atualmente, esses cenários estão sendo enviados incorretamente como descrição textual, sem serem transformados em Test Steps na LambdaTest.
+A intenção é que, futuramente, essa nova pasta possa ser extraída e copiada para outro repositório, funcionando normalmente de maneira independente.
 
-Precisamos evoluir a lógica de migração para identificar automaticamente o formato de cada cenário e cadastrá-lo utilizando o template correto.
+## 2. Análise obrigatória do projeto original
 
-IMPORTANTE: Antes de implementar qualquer alteração, analise toda a arquitetura do projeto, os arquivos Python existentes, os métodos de extração, tratamento, transformação e envio dos dados para a API da LambdaTest. Preserve o funcionamento atual da migração Gherkin.
+Antes de implementar qualquer código:
 
----
+1. Analise a estrutura completa do projeto original.
+2. Identifique como funciona o ETL atual.
+3. Localize e analise os mecanismos de autenticação e comunicação com a API do LambdaTest.
+4. Identifique como são criados os projetos, pastas, cenários e steps.
+5. Identifique como são tratados os campos personalizados, tags e demais metadados.
+6. Identifique como são tratados os erros, logs, evidências e relatórios de execução.
+7. Analise as dependências e versões utilizadas.
+8. Identifique os padrões de nomenclatura, organização e qualidade de código.
 
-2. Objetivo principal
+Utilize essas informações para reproduzir os comportamentos necessários dentro do novo subprojeto.
 
-Implementar uma identificação automática do formato do cenário de teste, utilizando duas possibilidades:
+Não faça importações de módulos do projeto original.
 
-Tipo A — Cenário Gherkin (BDD)
+Não utilize caminhos relativos que dependam da raiz do projeto pai.
 
-Quando o conteúdo apresentar uma estrutura válida de Gherkin, como:
+Não reutilize arquivos de configuração externos ao novo subprojeto.
 
-- Feature:
-- Background:
-- Scenario:
-- Scenario Outline:
-- Given / Dado que
-- When / Quando
-- Then / Então
-- And / E
-- But / Mas
+Tudo que for necessário para executar a nova ferramenta deverá existir dentro da nova pasta.
 
-O sistema deverá:
+## 3. Criação do novo projeto
 
-1. Identificar que o cenário está escrito em Gherkin.
-2. Selecionar o template "Behaviour Driven Development" no Test Manager.
-3. Preservar integralmente a estrutura Gherkin.
-4. Cadastrar o conteúdo na seção "Test Steps", como cenário BDD.
-5. Preservar a ordem, as palavras-chave, os textos e as quebras de linha.
-6. Não converter o Gherkin em etapas manuais.
-7. Manter a descrição do caso de teste separada do conteúdo BDD.
+Crie uma nova pasta na raiz do projeto original com o nome:
 
-A identificação deve considerar a estrutura do texto, e não apenas a presença isolada de palavras como "Quando" ou "Então".
+`etl-markdown-lambdatest`
 
-Exemplo:
+**Não estabeleça previamente uma arquitetura ou estrutura obrigatória de diretórios.**
 
-Scenario: Redirecionamento ao clicar no banner do carrossel na Home
+Analise a arquitetura, a organização dos módulos e os padrões utilizados no projeto original e utilize-os como referência para definir a estrutura interna do novo projeto.
 
-Given que o usuário está logado no aplicativo
-And está na tela principal (Home)
-When o carrossel de banners for exibido na tela
-And o usuário clicar em um dos banners do carrossel
-Then o aplicativo deve redirecionar o usuário para o deeplink externo correspondente ao banner clicado
+A estrutura poderá ser semelhante à existente, desde que as adaptações necessárias sejam realizadas para atender ao novo fluxo de ingestão de arquivos Markdown.
 
-Resultado esperado:
+O mais importante é garantir que:
 
-- O cenário deve aparecer no editor BDD.
-- O template deve ser "Behaviour Driven Development".
-- O conteúdo deve permanecer estruturado em Gherkin.
+- O novo projeto tenha todos os seus próprios arquivos.
+- Todas as dependências estejam declaradas e sejam independentes.
+- Todas as configurações necessárias estejam dentro da nova pasta.
+- Os módulos e serviços necessários sejam recriados.
+- Nenhum código dependa da execução ou importação do projeto original.
+- O projeto possa ser extraído e executado em outro repositório.
 
-Tipo B — Cenário tradicional (Manual Test Steps)
+Tenha liberdade para definir a melhor organização interna, mantendo simplicidade, modularidade e facilidade de manutenção.
 
-Quando o conteúdo estiver escrito em formato de passo a passo tradicional, sem estrutura Gherkin, o sistema deverá:
+## 4. Origem dos dados — arquivos Markdown
 
-1. Identificar o formato como teste manual.
-2. Selecionar o template "Manual Test Steps".
-3. Identificar os passos numerados ou organizados em tópicos.
-4. Transformar cada etapa identificada em um Test Step individual.
-5. Preservar a ordem original das etapas.
-6. Separar a descrição da ação e o resultado esperado quando essas informações estiverem explicitamente disponíveis.
-7. Não inventar resultados esperados quando eles não estiverem presentes na origem.
-8. Cadastrar as etapas utilizando a API de Test Steps da LambdaTest.
+Diferentemente do ETL original, a nova ferramenta NÃO deverá consultar a API do Kanbanize para obter os cenários.
 
-Exemplo de conteúdo de origem:
+A origem dos dados será exclusivamente uma pasta local contendo arquivos Markdown.
 
-Comportamento esperado:
+Crie dentro do novo projeto uma pasta destinada ao recebimento dos arquivos `.md`.
 
-- Gera notificação (alert) e registra no inbox.
+Essa pasta será o diretório de entrada da ferramenta.
 
-Pré-condições:
+Todos os arquivos Markdown existentes nesse diretório deverão ser identificados e processados automaticamente.
 
-- App instalado, logado e em segundo plano.
-- Mensagem configurada com imagem e deeplink externo.
+Requisitos:
 
-Passos:
+- Identificar todos os arquivos Markdown disponíveis.
+- Permitir o processamento de múltiplos arquivos na mesma execução.
+- Não depender de nomes específicos dos arquivos.
+- Ler o conteúdo integral dos arquivos.
+- Identificar todos os cenários presentes em cada arquivo.
+- Processar os cenários individualmente.
+- Preservar a ordem original dos cenários.
+- Ignorar arquivos que não sejam Markdown.
+- Informar arquivos vazios ou com estrutura inválida.
+- Não interromper todo o processamento quando um cenário apresentar erro isolado.
 
-1. Enviar o push via Salesforce Journey Builder.
-2. Validar o recebimento da notificação no dispositivo.
-3. Abrir o alert e verificar o registro no inbox.
-4. Abrir a mensagem para validar o deeplink.
+## 5. Arquivos de referência e regras de interpretação dos cenários
 
-Resultado esperado:
+Esta etapa é fundamental para o funcionamento correto do projeto.
 
-- O alert é exibido com a imagem corretamente.
-- A mensagem é registrada no inbox.
-- Ao abrir, o link externo é aberto no navegador.
+Durante a implementação, serão fornecidos dois materiais de referência:
 
-Resultado esperado da migração:
+**ANEXO 1 — Arquivo Markdown original**
 
-Template: "Manual Test Steps"
+Será anexado um arquivo Markdown completo, exatamente no formato em que os cenários de testes são atualmente gerados por inteligência artificial.
 
-Test Steps:
+Esse arquivo representa a estrutura real de entrada que a ferramenta deverá interpretar.
 
-Step Description| Expected Outcome
-Enviar o push via Salesforce Journey Builder.| 
-Validar o recebimento da notificação no dispositivo.| 
-Abrir o alert e verificar o registro no inbox.| A mensagem deve estar registrada no inbox.
-Abrir a mensagem para validar o deeplink.| O link externo deve ser aberto no navegador.
+Ele poderá conter diversos cenários sequenciais, descrições detalhadas, pré-condições, dados de teste, steps, ações, resultados esperados e outras informações.
 
-Observação: o exemplo ilustra a possibilidade de separar ações e resultados. Não se deve atribuir automaticamente um resultado a uma etapa quando a relação não estiver clara no texto de origem. Nesse caso, preservar os resultados na descrição ou no campo apropriado, sem inventar associações.
+O arquivo deverá ser analisado integralmente para compreender sua estrutura, organização e os padrões utilizados na geração dos cenários.
 
----
+**ANEXO 2 — Template de extração dos cenários**
 
-3. Tratamento da descrição do caso de teste
+Será fornecido um template contendo as regras e o formato exato das informações que deverão ser identificadas, extraídas e transformadas em cenários de testes para o LambdaTest Test Manager.
 
-Outro ajuste importante é melhorar a organização do campo "Description" do Test Manager.
+Esse template representa o padrão de interpretação e mapeamento dos dados.
 
-Atualmente, algumas informações são enviadas com quebras de linha inadequadas, prejudicando a leitura.
+Ele deverá ser tratado como a especificação funcional do parser.
 
-Precisamos criar uma rotina de tratamento e formatação da descrição antes de enviar os dados à API.
+O template indicará:
 
-Regras obrigatórias de formatação
+- Quais informações devem ser extraídas do Markdown.
+- Como identificar o início e o término de cada cenário.
+- Como identificar o título de cada cenário.
+- Quais informações devem compor a descrição.
+- Como identificar e separar os steps.
+- Como identificar as ações de cada step.
+- Como identificar os resultados esperados.
+- Como tratar pré-condições e dados de teste.
+- Quais informações devem ser descartadas.
+- Quais informações devem ser combinadas.
+- Como organizar o conteúdo no formato esperado pelo LambdaTest Test Manager.
 
-Regra 1 — Títulos em negrito
+**REGRA FUNDAMENTAL: O PARSER DEVERÁ SEGUIR O TEMPLATE DE EXTRAÇÃO FORNECIDO, E NÃO CRIAR UM PADRÃO PRÓPRIO DE INTERPRETAÇÃO.**
 
-Sempre que identificar um tópico, seção ou complemento, colocar seu título em negrito.
+Utilize o Markdown completo para compreender a origem e o template para definir exatamente o que deverá ser extraído.
 
-Exemplos:
+Não presuma que cada arquivo Markdown representa apenas um cenário.
 
-Link da planilha:
-https://drive.google.com/drive/folders/xxxxx
+Um único documento poderá conter vários cenários, por exemplo:
 
-Comportamento esperado:
+- Cenário 1.
+- Cenário 2.
+- Cenário 3.
+- Cenário 4.
+- Cenário 5.
 
-- Gera notificação (alert) e registra no inbox.
+Cada cenário deverá ser identificado e processado individualmente, respeitando a sequência original.
 
-Pré-condições:
+Não faça divisões baseadas exclusivamente em quantidade de linhas ou separadores genéricos.
 
-- App instalado, logado e em segundo plano.
-- Mensagem configurada com imagem e deeplink externo.
+Utilize os marcadores e padrões reais encontrados no arquivo de referência.
 
-Resultado esperado:
+Não descarte informações relevantes silenciosamente.
 
-- O alert é exibido com a imagem corretamente.
+Caso exista alguma inconsistência entre o arquivo Markdown e o template, sinalize a situação antes de implementar uma regra arbitrária.
 
-Regra 2 — Links na mesma linha do título
+## 6. Interpretação e transformação dos dados
 
-Este é um dos problemas prioritários.
+Implemente um parser responsável por transformar o conteúdo Markdown em uma estrutura intermediária padronizada.
 
-Quando existir um link de documentação, planilha, evidência ou referência, o sistema deverá manter o título e o link na mesma linha.
+Essa estrutura deverá representar os cenários de forma compatível com o formato de cadastro do LambdaTest Test Manager.
 
-Formato obrigatório:
+Cada cenário deverá possuir os campos identificados no template de extração.
 
-Link da planilha: https://drive.google.com/drive/folders/xxxxx
+Os steps deverão ser individualizados, respeitando:
 
-Não permitir:
+- Ordem original.
+- Descrição da ação.
+- Resultado esperado.
+- Estrutura exigida pela API do LambdaTest.
 
-Link da planilha:
+Garanta que a interpretação seja consistente entre diferentes arquivos Markdown.
 
-https://drive.google.com/drive/folders/xxxxx
+Evite acoplamento entre o parser e o cliente da API. A interpretação dos arquivos deverá ser independente da integração com o LambdaTest.
 
-O mesmo padrão deve ser aplicado a qualquer informação complementar que contenha um link.
+Implemente validações para identificar cenários incompletos, campos obrigatórios ausentes e estruturas inesperadas.
 
-Exemplos:
+## 7. Destino e integração com LambdaTest
 
-- Link da planilha: URL
-- Documentação de referência: URL
-- Evidências: URL
-- Protótipo: URL
+O destino da carga continuará sendo o LambdaTest Test Manager.
 
-O sistema deve identificar URLs de forma confiável, preservar o endereço completo e evitar remover parâmetros ou caracteres válidos.
+Analise a implementação existente para reproduzir os comportamentos de integração já homologados.
 
-Regra 3 — Preservação de quebras de linha
+Recrie dentro do novo projeto:
 
-- Preservar a separação entre os tópicos.
-- Não juntar parágrafos diferentes.
-- Não criar quebras de linha desnecessárias entre títulos e seus respectivos conteúdos.
-- Preservar listas numeradas e listas com marcadores.
-- Remover somente espaços e linhas vazias excedentes.
-- Não modificar o conteúdo funcional original.
+- Cliente de API.
+- Autenticação.
+- Configuração de endpoints.
+- Headers necessários.
+- Tratamento de respostas HTTP.
+- Tratamento de erros.
+- Criação de cenários.
+- Criação e associação dos steps.
+- Associação dos cenários à pasta informada.
+- Preenchimento de campos personalizados.
+- Aplicação de tags.
+- Logs e evidências.
 
-Regra 4 — Preservação do conteúdo
+Não invente endpoints, payloads ou estruturas de requisição.
 
-A descrição original não pode perder informações durante a transformação.
+Utilize a documentação, os exemplos e a implementação funcional existentes como referência.
 
-O processo deve preservar:
+A integração deverá ser completamente independente do projeto original.
 
-- Títulos.
-- Textos explicativos.
-- Links.
-- Pré-condições.
-- Comportamentos esperados.
-- Resultados esperados.
-- Complementos.
-- Referências externas.
+## 8. Variáveis de ambiente
 
-Não eliminar conteúdo apenas porque ele não foi reconhecido como um Test Step.
+Todas as configurações variáveis deverão ser centralizadas no `.env`.
 
-Atenção à implementação técnica
+Utilize o `.env.example` para documentar todas as variáveis necessárias, sem expor credenciais reais.
 
-O Test Manager possui editor de texto rico (Rich Text Editor).
+Considere inicialmente:
 
-Investigue na documentação oficial e no contrato da API qual formato de conteúdo é aceito para os campos de descrição e etapas.
+```env
+# LambdaTest Authentication
+LAMBDATEST_USERNAME=
+LAMBDATEST_ACCESS_KEY=
+LAMBDATEST_BASE_URL=
 
-Verifique se o envio deve utilizar HTML, texto ou outro formato suportado.
+# Destination
+LAMBDATEST_PROJECT_ID=
+LAMBDATEST_FOLDER_ID=
 
-Se HTML for aceito, implemente uma conversão segura, utilizando elementos adequados como:
+# Custom Fields
+CUSTOM_FIELD_TEST_TYPE_ID=
+CUSTOM_FIELD_TEST_TYPE_VALUE=Functional
 
-- "<strong>" para negrito.
-- "<p>" para parágrafos.
-- "<br>" para quebras de linha.
-- "<ul>" e "<li>" para listas com marcadores.
-- "<ol>" e "<li>" para listas numeradas.
-- "<a>" para links clicáveis.
+CUSTOM_FIELD_AUTOMATION_STATUS_ID=
+CUSTOM_FIELD_AUTOMATION_STATUS_VALUE=Not Automated
 
-Não assumir que a API aceita HTML sem confirmar isso no schema e, se necessário, em um teste controlado.
+CUSTOM_FIELD_BU_ID=
+CUSTOM_FIELD_BU_VALUE=Carrefour
 
----
+# Tags
+DEFAULT_TAGS=
 
-4. Regras de classificação automática
+# Execution
+DRY_RUN=true
+LOG_LEVEL=INFO
+```
 
-Criar uma função específica e independente para classificar os cenários.
+Os nomes e formatos definitivos deverão respeitar os contratos da API e os padrões identificados no projeto original.
 
-Sugestão de arquitetura:
+IMPORTANTE:
 
-"classify_test_case_format(description)"
+- Os IDs de projeto e pasta serão informados pelo usuário.
+- Os campos personalizados deverão ser configuráveis.
+- Os IDs dos campos personalizados não poderão ficar hardcoded.
+- Os valores padrão poderão ser alterados pelo `.env`.
+- O valor Carrefour para BU será inicial, mas configurável.
+- Não invente IDs ou valores de campos personalizados.
+- Caso existam outros campos obrigatórios na implementação atual, identifique-os e inclua-os na configuração.
 
-Retorno esperado:
+## 9. Padronização dos cenários
 
-- "BDD"
-- "MANUAL"
-- "UNDEFINED"
+Todos os cenários carregados deverão seguir inicialmente estas regras:
 
-Critérios:
+| Campo | Valor inicial |
+|---|---|
+| Tipo de teste | Functional |
+| Status de automação | Not Automated |
+| BU | Carrefour |
+| Origem | Markdown |
+| Tags | Conforme padrão do projeto original |
 
-1. Identificar palavras-chave Gherkin em português e inglês.
-2. Verificar se as palavras-chave aparecem em posições estruturais válidas.
-3. Identificar a existência de uma sequência lógica de contexto, ação e resultado.
-4. Reconhecer listas numeradas como possíveis passos manuais.
-5. Reconhecer listas com marcadores quando estiverem dentro da seção "Passos" ou "Passo a passo".
-6. Não classificar uma descrição inteira como BDD apenas porque contém uma palavra como "Quando".
-7. Considerar cenários com títulos, links, pré-condições e complementos antes dos passos.
-8. Não confundir uma lista de pré-condições ou resultados esperados com uma lista de passos.
-9. Não descartar conteúdo que não se enquadre em nenhum dos formatos.
+Reproduza as regras de normalização de tags já utilizadas no ETL existente.
 
-Se não for possível identificar o formato com segurança, utilizar um tratamento alternativo que preserve o conteúdo original e registre um aviso no log.
+Mantenha a padronização dos campos personalizados e a compatibilidade com o LambdaTest Test Manager.
 
-Não realizar conversões destrutivas.
+Não implemente automação de testes neste projeto. O objetivo é cadastrar cenários de testes manuais.
 
----
+## 10. Processamento e execução
 
-5. Integração com a API do LambdaTest Test Manager
+O fluxo de execução deverá seguir esta sequência:
 
-Consultar a documentação oficial:
+1. Inicializar o projeto.
+2. Carregar e validar as variáveis de ambiente.
+3. Validar a conexão com o LambdaTest.
+4. Obter os parâmetros de projeto e pasta.
+5. Identificar todos os arquivos `.md` na pasta de entrada.
+6. Ler os arquivos.
+7. Interpretar e separar os cenários conforme o template fornecido.
+8. Validar a estrutura de cada cenário.
+9. Normalizar os dados.
+10. Aplicar campos personalizados e tags.
+11. Preparar os payloads.
+12. Realizar a carga no LambdaTest.
+13. Registrar os resultados de cada cenário.
+14. Gerar relatório consolidado.
+15. Finalizar a execução apresentando um resumo.
 
-https://swagger-api-support.lambdatest.com/test_management/index.html
+O processamento deverá ser individualizado por cenário, permitindo identificar quais foram carregados com sucesso e quais apresentaram falhas.
 
-Endpoints identificados na documentação:
+Implemente um modo `DRY_RUN` para permitir validar a leitura, interpretação e montagem dos payloads sem realizar a carga efetiva.
 
-Test Cases
+## 11. Logs, evidências e relatórios
 
-"POST /api/v1/test-cases"
+O projeto deverá possuir mecanismos próprios de observabilidade.
 
-Criação de casos de teste.
+Registre:
 
-"GET /api/v1/projects/{project_id}/test-cases"
+- Data e horário da execução.
+- Arquivos processados.
+- Quantidade de cenários identificados.
+- Quantidade de cenários válidos.
+- Quantidade de cenários inválidos.
+- Quantidade de cenários carregados.
+- Quantidade de falhas.
+- Mensagens de erro.
+- Identificadores retornados pelo LambdaTest, quando disponíveis.
 
-Consulta de casos de teste por projeto.
+Gere evidências em arquivos dentro de uma pasta própria do projeto.
 
-"GET /api/v2/test-cases/{test_case_id}"
+O relatório deverá permitir identificar individualmente cada cenário processado.
 
-Consulta de um caso de teste.
+Não registre credenciais ou informações sensíveis nos logs.
 
-"PUT /api/v2/test-cases"
+## 12. Dependências e ambiente
 
-Atualização de caso de teste.
+O projeto deverá possuir ambiente Python próprio e independente.
 
-Test Steps
+Requisitos:
 
-"POST /api/v1/test-steps"
-
-Criação de etapas para um caso de teste.
-
-"PUT /api/v1/test-steps/{test_step_id}"
-
-Atualização de uma etapa.
-
-Ajustar a integração conforme os contratos e schemas reais da API.
-
-Não inventar campos, propriedades ou valores de enumeração.
-
-Investigar especificamente:
-
-- Como selecionar o template "Manual Test Steps".
-- Como selecionar o template "Behaviour Driven Development".
-- Como enviar cenários BDD.
-- Como cadastrar etapas manuais.
-- Como enviar Step Description e Expected Outcome.
-- Como preservar a ordenação dos steps.
-- Como informar corretamente o identificador do Test Case.
-- Como tratar a criação de múltiplas etapas para o mesmo caso de teste.
-- Como consultar o resultado do cadastro.
-
-A implementação deve respeitar os contratos oficiais da API e os requisitos de autenticação já utilizados no projeto.
-
----
-
-6. Organização recomendada do processamento
-
-Organizar o fluxo da seguinte maneira:
-
-1. Extrair o card do Kanbanize.
-2. Obter título, descrição e demais campos.
-3. Identificar e separar as seções do conteúdo.
-4. Identificar links e referências.
-5. Classificar o formato do cenário.
-6. Normalizar e formatar a descrição.
-7. Criar o caso de teste na LambdaTest.
-8. Identificar o ID retornado pela criação.
-9. Se for BDD:
-   - Utilizar o template BDD.
-   - Cadastrar os cenários Gherkin na estrutura correspondente.
-10. Se for MANUAL:
-
-- Utilizar o template Manual Test Steps.
-- Criar os Test Steps individualmente.
-- Preservar a ordem.
-- Preencher os resultados esperados quando disponíveis.
-
-11. Consultar o caso criado para validar a migração.
-12. Registrar o resultado no log.
-
-A criação do caso de teste deve ocorrer antes do cadastro das etapas, respeitando a dependência do identificador retornado pela API.
-
----
-
-7. Testes automatizados obrigatórios
-
-Criar testes unitários para validar a nova lógica.
-
-Cobrir pelo menos os seguintes cenários:
-
-Cenário 1 — Gherkin em português
-
-- Given/Dado que.
-- When/Quando.
-- Then/Então.
-- And/E.
-- Classificação BDD.
-
-Cenário 2 — Gherkin em inglês
-
-- Given.
-- When.
-- Then.
-- And.
-- Classificação BDD.
-
-Cenário 3 — Passo a passo numerado
-
-- Lista de passos numerados.
-- Classificação MANUAL.
-- Cada passo deve gerar um Test Step.
-
-Cenário 4 — Passo a passo com marcadores
-
-- Lista de etapas com bullet points.
-- Classificação MANUAL quando identificada na seção de passos.
-
-Cenário 5 — Descrição com pré-condições
-
-- Preservar as pré-condições na descrição ou no campo apropriado.
-- Não transformá-las em etapas.
-
-Cenário 6 — Descrição com links
-
-- Título em negrito.
-- Dois-pontos e espaço.
-- Link na mesma linha.
-- Preservação da URL integral.
-
-Cenário 7 — Descrição com múltiplas seções
-
-- Preservar títulos.
-- Preservar parágrafos.
-- Preservar listas.
-- Preservar quebras de linha.
-
-Cenário 8 — Cenário sem estrutura identificável
-
-- Não perder informações.
-- Registrar aviso.
-- Utilizar fallback seguro.
-
-Cenário 9 — Migração regressiva
-
-- Garantir que os cenários Gherkin que já funcionavam continuem sendo migrados corretamente.
-
-Cenário 10 — Falha na criação de etapas
-
-- Registrar o erro.
-- Preservar o ID do caso de teste já criado.
-- Permitir identificar e retomar a migração sem duplicar o caso.
-
----
-
-8. Requisitos de qualidade da implementação
-
-- Preservar a arquitetura atual do projeto.
-- Reutilizar métodos existentes sempre que possível.
-- Evitar duplicação de código.
-- Separar classificação, parsing, formatação e integração com API.
-- Implementar tratamento de exceções.
-- Adicionar logs detalhados por caso de teste.
-- Não alterar os campos que já são migrados corretamente.
-- Não modificar os metadados existentes sem necessidade.
+- Criar `requirements.txt` com todas as dependências necessárias.
+- Utilizar versões compatíveis identificadas na análise.
+- Não depender do ambiente virtual do projeto original.
+- Não depender do `requirements.txt` do projeto original.
+- Criar instruções de instalação e execução próprias.
+- Utilizar variáveis de ambiente para configurações.
+- Incluir `.gitignore` adequado.
 - Garantir compatibilidade com Python 3.13.5.
-- Não introduzir dependências desnecessárias.
-- Manter o processo de migração rastreável.
 
-A migração deve ser segura para grandes volumes de cenários.
+O projeto deverá funcionar após ser copiado para outro diretório ou repositório, desde que suas dependências sejam instaladas e o `.env` seja configurado.
 
----
+## 13. Testes
 
-9. Resultado esperado da implementação
+Implemente testes unitários para validar:
 
-Ao finalizar, quero que o projeto consiga migrar automaticamente os dois formatos existentes no Kanbanize:
+- Identificação de múltiplos arquivos Markdown.
+- Leitura dos arquivos.
+- Separação de múltiplos cenários em um mesmo documento.
+- Identificação dos títulos.
+- Extração das informações previstas no template.
+- Extração dos steps.
+- Preservação da ordem dos steps.
+- Tratamento de cenários incompletos.
+- Normalização dos campos.
+- Padronização de tags.
+- Montagem dos payloads.
 
-Origem| Template LambdaTest| Destino
-Gherkin| Behaviour Driven Development| BDD Scenarios
-Passo a passo| Manual Test Steps| Test Steps individuais
+Utilize mocks para os testes de integração com a API.
 
-Além disso, toda descrição deve ser formatada corretamente, preservando títulos em negrito, links na mesma linha, listas, parágrafos e quebras de linha.
+Não execute cargas reais durante os testes unitários.
 
-Instrução final ao Copilot
+Utilize o arquivo Markdown anexado como fixture de referência e crie testes que validem a extração esperada conforme o template fornecido.
 
-Antes de alterar o código:
+## 14. Regras e restrições obrigatórias
 
-1. Faça uma análise completa do projeto.
-2. Identifique exatamente onde ocorre a extração e transformação da descrição.
-3. Identifique como o projeto atualmente cria os casos de teste e os cenários BDD.
-4. Consulte os schemas da API oficial da LambdaTest.
-5. Apresente uma proposta objetiva das alterações necessárias.
+- Não modificar arquivos do projeto original.
+- Não refatorar o ETL existente.
+- Não importar módulos do projeto pai.
+- Não utilizar configurações externas ao novo projeto.
+- Não deixar funcionalidades essenciais como TODO.
+- Não criar apenas uma estrutura vazia de pastas.
+- Não utilizar dados fictícios para simular uma integração funcional.
+- Não inventar contratos de API.
+- Não eliminar informações dos cenários sem justificativa.
+- Não deixar dependências ou configurações implícitas.
+- Não implementar funcionalidades que não fazem parte do objetivo.
+- Não impor uma arquitetura interna diferente sem necessidade: utilize os padrões do projeto original como referência.
+- Não assumir que os cenários terão apenas um step ou que cada arquivo terá apenas um cenário.
 
-Depois, implemente as alterações nos arquivos existentes.
+## 15. Critérios de aceite
 
-Ao terminar, apresente:
+O desenvolvimento somente deverá ser considerado concluído quando:
 
-- Arquivos modificados.
-- Funções criadas ou alteradas.
-- Explicação da nova lógica de classificação.
-- Mapeamento dos campos enviados para a LambdaTest.
-- Testes implementados e resultados.
-- Possíveis limitações identificadas na API.
+1. O novo subprojeto estiver criado e organizado.
+2. Todas as dependências estiverem declaradas.
+3. O `.env.example` estiver documentado.
+4. O README estiver completo.
+5. Os arquivos Markdown forem identificados automaticamente.
+6. Vários cenários dentro do mesmo arquivo forem interpretados corretamente.
+7. A extração respeitar fielmente o template fornecido.
+8. A estrutura dos cenários for compatível com o LambdaTest Test Manager.
+9. Os campos personalizados forem configuráveis.
+10. As tags seguirem a padronização existente.
+11. A carga funcionar utilizando Project ID e Folder ID.
+12. Os logs e relatórios forem gerados.
+13. Os testes unitários forem executados com sucesso.
+14. O modo DRY_RUN funcionar.
+15. O projeto puder ser executado sem qualquer dependência do projeto original.
 
-Não reescreva o projeto do zero. O objetivo é evoluir a implementação existente, corrigindo a migração de cenários tradicionais e aprimorando a preservação da formatação, sem quebrar a migração Gherkin que já funciona.
+## 16. Entrega final
+
+Implemente efetivamente o projeto.
+
+Não se limite a apresentar um plano ou sugerir códigos.
+
+Crie todos os arquivos, implemente os módulos, instale e valide as dependências quando possível, execute os testes e corrija os problemas encontrados.
+
+Antes de finalizar:
+
+- Verifique se existe alguma importação externa à nova pasta.
+- Verifique se os caminhos utilizados são independentes.
+- Verifique se todas as configurações necessárias estão documentadas.
+- Verifique se o projeto pode ser extraído do repositório original.
+- Valide a interpretação do Markdown anexado utilizando o template fornecido.
+- Apresente um exemplo do resultado da extração de um cenário.
+- Apresente um resumo da implementação.
+- Informe os comandos para instalação e execução.
+- Informe eventuais limitações que dependam de credenciais, permissões ou acesso à API.
+
+**PRIORIDADE MÁXIMA: entregar um subprojeto Python funcional, independente e pronto para ser extraído do repositório original, utilizando a integração existente com o LambdaTest apenas como referência técnica.**
